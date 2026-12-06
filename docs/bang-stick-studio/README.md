@@ -96,3 +96,12 @@ Added `/animation-studio/rigging/mesh`. The user can upload a single-pose 2D cha
 Added `/animation-studio/rigging/extract`. It reads a saved manual mesh blueprint from browser IndexedDB, clips the source image to each polygon using Canvas 2D, creates separate transparent PNG blobs, stores them with the blueprint, previews the layers, and supports individual or sequential downloads. The original source image remains unchanged.
 
 This is alpha-cutout extraction only. It does not infer anatomy, reconstruct hidden pixels behind overlapping limbs, inpaint missing regions, create deformation meshes, or implement skinning/IK. A single isolated pose with carefully outlined regions is required; all outputs need visual inspection before rigging.
+
+
+## 2D Skeletal Motion / Skinning milestone
+
+Added `/animation-studio/rigging/skinning`. It loads a saved 2D joint rig and extracted cutout layers from browser IndexedDB, verifies matching source dimensions, previews the original transparent PNG parts in source-image coordinates, and provides interactive wrist/ankle targets. A two-bone inverse-kinematics solver computes elbow and knee positions; the cutout segments are translated/rotated around their pivots. Pose settings can be exported as JSON.
+
+The mesh segmentation schema now requests 14 regions: head, torso, upper/lower arms, gloves, upper/lower legs, and shoes. Existing 10-region blueprints remain stored but do not satisfy the new IK editor. Re-segment and re-extract one isolated neutral pose for the full workflow. Extraction metadata now retains each layer's source-image left/top coordinates and original dimensions for correct pivot placement.
+
+This milestone is rigid cutout articulation with two-bone IK, not elastic mesh skinning. It does not reconstruct hidden pixels, weight-paint vertices, interpolate motion keyframes, or render MP4. Full Next.js build, Android browser touch test, and visual validation have not yet been run.
