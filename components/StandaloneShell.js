@@ -798,6 +798,12 @@ export default function StandaloneShell({ locale = 'en' }) {
 
           {/* Right: Actions */}
           <div className="flex-shrink-0 flex items-center gap-3">
+            <a
+              href="/character-library"
+              className="rounded-md border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 transition-colors hover:bg-cyan-300/20 sm:px-3 sm:text-xs"
+            >
+              <span className="hidden sm:inline">Character </span>Library
+            </a>
             <ThemeToggle />
             <div className="flex items-center gap-2.5 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
