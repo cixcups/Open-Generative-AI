@@ -119,7 +119,7 @@ export default function NeuralTTSPanel({ script }) {
       }
 
       await phonemizer.loadVoice('id');
-      const rawPhonemes = phonemizer.phonemes(script.trim(), { ipa: true });
+      const rawPhonemes = phonemizer.phonemes(script.trim(), { ipa: true }).replace(/\\n/g, ' ');
       const normalized = rawPhonemes.normalize('NFD');
       const map = config.phoneme_id_map || {};
       const ids = [map['^']?.[0] ?? 1];
