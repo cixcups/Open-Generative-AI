@@ -120,8 +120,8 @@ export default function SkinningPage() {
   }
   function rot(pivot,deg){return 'rotate('+deg+' '+pivot.x+' '+pivot.y+')';}
   function moveAndRotate(oldPivot,newPivot,deg){return 'translate('+(newPivot.x-oldPivot.x)+' '+(newPivot.y-oldPivot.y)+') rotate('+deg+' '+oldPivot.x+' '+oldPivot.y+')';}
-  const P=p?Object.fromEntries(Object.entries(p).map(([key,v])=>[key,{x:v.x*W,y:v.y*H}])):null;
   const p=rig?.points;
+  const P=p?Object.fromEntries(Object.entries(p).map(([key,v])=>[key,{x:v.x*W,y:v.y*H}])):null;
   return <main className="min-h-screen bg-[#080a10] text-white"><div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
     <nav className="flex flex-wrap gap-4 text-xs font-semibold text-cyan-300"><a href="/animation-studio">← Animation Studio</a><a href="/animation-studio/rigging">Rigging Setup</a><a href="/animation-studio/rigging/mesh">Mesh Segmentation</a><a href="/animation-studio/rigging/extract">Layer Extraction</a><a href="/animation-studio/keyframes">Keyframe Lab</a></nav>
     <header className="mt-7"><p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-300">Bang Stick AI Studio · 2D skeletal motion</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Skinning & Inverse Kinematics</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-white/60">Hubungkan layer PNG transparan dengan titik sendi dari blueprint rig. Geser target tangan dan kaki; sistem menghitung posisi siku dan lutut dengan solver two-bone IK.</p></header>
