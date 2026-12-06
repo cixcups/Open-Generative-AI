@@ -116,3 +116,9 @@ A browser-native Audio Room is available at `/audio-room` and linked from the st
 The Skinning & IK page now includes browser-driven procedural presets for idle, walk, run, jump, and point. Presets animate normalized wrist/ankle targets over time and update head/torso rotation while the two-bone IK solver calculates elbow/knee positions. Selecting the active preset again stops it; resetting a pose also stops playback.
 
 These are motion-blockout presets for validating a rig, not final animator-quality locomotion. Foot contact, balance/weight shifts, overlap cleanup, and authored timing curves still require refinement. The presets operate on the isolated cutout layers and do not yet feed the separate Keyframe Lab timeline or MP4 renderer.
+
+## Unified 2D IK Animation Timeline milestone
+
+The Skinning & IK workspace now includes a timeline that records actual rig controls (normalized wrist and ankle targets, head rotation, and torso rotation), updates a keyframe at the same time position, selects/removes saved keys, scrubs the playhead, and plays smoothstep-interpolated motion. It exports a versioned `bang-stick-ik-animation.json` document containing the rig/mesh IDs, normalized coordinate convention, duration, interpolation mode, and keyframes.
+
+This timeline drives the cutout rig directly and is distinct from the earlier six-angle proxy Keyframe Lab. The exported JSON is a portable animation specification, not a video file. MP4/WebM rendering, audio mixing, camera tracks, and end-to-end visual validation are not implemented in this milestone.
