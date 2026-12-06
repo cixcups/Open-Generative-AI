@@ -148,7 +148,7 @@ export default function OfficialRiggingPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9">
       <nav className="flex flex-wrap gap-4 text-xs font-semibold text-cyan-300">
         <a href="/animation-studio">← Animation Studio</a>
-        <a href="/animation-studio/keyframes">Keyframe Lab</a>
+        <a href="/animation-studio/keyframes">Keyframe Lab</a><a href="/animation-studio/rigging/mesh">Mesh Segmentation</a>
         <a href="/character-library">Character Library</a>
       </nav>
       <header className="mt-7">
