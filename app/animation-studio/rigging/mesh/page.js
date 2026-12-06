@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const SEGMENTS = [
-  ['head', 'Kepala'], ['torso', 'Badan'], ['armL', 'Lengan kiri'],
-  ['armR', 'Lengan kanan'], ['gloveL', 'Sarung tangan kiri'],
-  ['gloveR', 'Sarung tangan kanan'], ['legL', 'Kaki kiri'],
-  ['legR', 'Kaki kanan'], ['shoeL', 'Sepatu kiri'], ['shoeR', 'Sepatu kanan'],
+  ['head', 'Kepala'], ['torso', 'Badan'],
+  ['upperArmL', 'Lengan atas kiri'], ['lowerArmL', 'Lengan bawah kiri'], ['gloveL', 'Sarung tangan kiri'],
+  ['upperArmR', 'Lengan atas kanan'], ['lowerArmR', 'Lengan bawah kanan'], ['gloveR', 'Sarung tangan kanan'],
+  ['upperLegL', 'Paha kiri'], ['lowerLegL', 'Betis kiri'], ['shoeL', 'Sepatu kiri'],
+  ['upperLegR', 'Paha kanan'], ['lowerLegR', 'Betis kanan'], ['shoeR', 'Sepatu kanan'],
 ];
 const DB = 'bang-stick-rig-blueprints';
 const STORE = 'meshes';
