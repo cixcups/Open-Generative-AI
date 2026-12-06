@@ -110,3 +110,9 @@ This milestone is rigid cutout articulation with two-bone IK, not elastic mesh s
 ## Audio Room milestone
 
 A browser-native Audio Room is available at `/audio-room` and linked from the studio header. It converts typed Indonesian narration text into live spoken playback using the device/browser Speech Synthesis voices, with voice selection, rate, pitch, volume, local draft autosave, copy, and TXT export. It makes no API calls and incurs no model credits. This is a free TTS preview, not a downloadable audio-file generator: standard browser Speech Synthesis does not expose the synthesized output as an MP3/WAV blob. Voice availability and quality depend on the Android/browser TTS voices installed on the device. A later MP3/WAV export milestone needs a genuinely local TTS runtime or an explicitly approved provider integration; no paid provider is enabled by this milestone.
+
+## Procedural 2D motion preset milestone
+
+The Skinning & IK page now includes browser-driven procedural presets for idle, walk, run, jump, and point. Presets animate normalized wrist/ankle targets over time and update head/torso rotation while the two-bone IK solver calculates elbow/knee positions. Selecting the active preset again stops it; resetting a pose also stops playback.
+
+These are motion-blockout presets for validating a rig, not final animator-quality locomotion. Foot contact, balance/weight shifts, overlap cleanup, and authored timing curves still require refinement. The presets operate on the isolated cutout layers and do not yet feed the separate Keyframe Lab timeline or MP4 renderer.
