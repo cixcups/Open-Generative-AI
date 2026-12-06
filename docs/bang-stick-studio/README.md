@@ -79,3 +79,8 @@ The pose preview is a planning sketch, not the official Bang Stick character ass
 ## Keyframe & Motion Lab milestone
 
 A local browser-based Keyframe & Motion Lab is available at `/animation-studio/keyframes`, linked from Animation Production Studio. It supports six-joint pose editing, a time scrubber, playback, adding/updating/removing keyframes, smoothstep interpolation between poses, a visual keyframe timeline, and JSON export. It uses a schematic proxy rig strictly for motion-system testing; it is not the official Bang Stick asset and does not create a final MP4. The next integration step is a separately validated 2D/3D character rig based on the user's official references, followed by a render-engine connection.
+
+
+## Official 2D Rigging Setup milestone
+
+A new route `/animation-studio/rigging` allows the user to select their official 2D character image, mark 13 anatomical joint landmarks, inspect the connected bone guide, and save/export a rig blueprint locally in IndexedDB/JSON. The original reference image is stored unchanged; no generated substitute is used. This is a landmark-and-bone blueprint only: mesh segmentation, skinning, deformation, inverse kinematics, and MP4 rendering are not implemented yet. The saved blueprint is a prerequisite for validating a deformation rig against the exact official character art.
