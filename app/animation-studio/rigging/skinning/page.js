@@ -115,14 +115,15 @@ export default function SkinningPage() {
   }
   useEffect(()=>{
     if(!timelinePlaying||timeline.length<1)return undefined;
-    let raf=0,last=0;
+    let raf=0,last=0,current=timelineTime;
     const end=Math.max(0,...timeline.map(k=>k.time));
     const tick=(now)=>{
       if(!last)last=now;
-      const next=timelineTime+(now-last)/1000;last=now;
-      if(next>=end){setTimelineTime(end);const sample=sampleTimeline(timeline,end);if(sample){setTargets(sample.targets);setHeadTurn(sample.headTurn);setTorsoTurn(sample.torsoTurn);}setTimelinePlaying(false);return;}
+      current+=(now-last)/1000;last=now;
+      const next=Math.min(current,end);
       setTimelineTime(next);
       const sample=sampleTimeline(timeline,next);if(sample){setTargets(sample.targets);setHeadTurn(sample.headTurn);setTorsoTurn(sample.torsoTurn);}
+      if(next>=end){setTimelinePlaying(false);return;}
       raf=requestAnimationFrame(tick);
     };
     raf=requestAnimationFrame(tick);
