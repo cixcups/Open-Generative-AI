@@ -798,6 +798,36 @@ export default function StandaloneShell({ locale = 'en' }) {
 
           {/* Right: Actions */}
           <div className="flex-shrink-0 flex items-center gap-3">
+            <a
+              href="/audio-room"
+              className="rounded-md border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-200 transition-colors hover:bg-emerald-300/20 sm:px-3 sm:text-xs"
+            >
+              Audio Room
+            </a>
+            <a
+              href="/character-library"
+              className="rounded-md border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 transition-colors hover:bg-cyan-300/20 sm:px-3 sm:text-xs"
+            >
+              <span className="hidden sm:inline">Character </span>Library
+            </a>
+            <a
+              href="/script-room"
+              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-white/75 transition-colors hover:bg-white/10 sm:px-3 sm:text-xs"
+            >
+              Script Room
+            </a>
+            <a
+              href="/production-workflow"
+              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-white/75 transition-colors hover:bg-white/10 sm:px-3 sm:text-xs"
+            >
+              <span className="hidden sm:inline">Production </span>Workflow
+            </a>
+            <a
+              href="/quality-control"
+              className="rounded-md border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 transition-colors hover:bg-cyan-300/20 sm:px-3 sm:text-xs"
+            >
+              Quality Control
+            </a>
             <ThemeToggle />
             <div className="flex items-center gap-2.5 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 transition-colors">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
