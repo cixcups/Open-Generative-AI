@@ -63,6 +63,8 @@ export default function LayerExtractionPage() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [padding, setPadding] = useState(8);
+  const [sourceUrl, setSourceUrl] = useState('');
+  const [layerUrls, setLayerUrls] = useState({});
 
   useEffect(() => {
     getMeshes().then(found => {
@@ -77,6 +79,18 @@ export default function LayerExtractionPage() {
     setLayers(item?.extractedLayers || []);
     setNotice('');
   }, [items, selectedId]);
+
+  useEffect(() => {
+    if (!selected?.image) { setSourceUrl(''); return undefined; }
+    const url = URL.createObjectURL(selected.image); setSourceUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selected]);
+  useEffect(() => {
+    const urls = {};
+    for (const layer of layers) if (layer.blob) urls[layer.key] = URL.createObjectURL(layer.blob);
+    setLayerUrls(urls);
+    return () => Object.values(urls).forEach(URL.revokeObjectURL);
+  }, [layers]);
 
   const eligible = useMemo(() => Object.entries(selected?.polygons || {}).filter(([, pts]) => Array.isArray(pts) && pts.length >= 3), [selected]);
   async function extract() {
@@ -152,7 +166,7 @@ export default function LayerExtractionPage() {
         {selected ? <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-black/20 p-3">
             <p className="text-sm font-bold">Gambar sumber</p>
-            {selected.image ? <img src={URL.createObjectURL(selected.image)} alt="Sumber karakter" className="mt-3 max-h-[440px] w-full rounded-lg object-contain" /> : <p className="mt-3 text-xs text-amber-200">Gambar sumber tidak ditemukan pada penyimpanan browser ini.</p>}
+            {selected.image ? <img src={sourceUrl} alt="Sumber karakter" className="mt-3 max-h-[440px] w-full rounded-lg object-contain" /> : <p className="mt-3 text-xs text-amber-200">Gambar sumber tidak ditemukan pada penyimpanan browser ini.</p>}
           </div>
           <div className="rounded-xl border border-white/10 bg-black/20 p-3">
             <p className="text-sm font-bold">Area yang siap diekstrak</p>
@@ -167,7 +181,7 @@ export default function LayerExtractionPage() {
 
       <section className="mt-5 rounded-2xl border border-white/10 bg-[#111620] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold">Hasil layer PNG</h2><p className="mt-1 text-xs text-white/45">Latar transparan · PNG · dapat diunduh per bagian.</p></div><button disabled={!layers.length} onClick={downloadAll} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold disabled:opacity-30">Unduh semua layer</button></div>
-        {layers.length ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{layers.map(layer=><div key={layer.key} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="grid aspect-square place-items-center rounded-lg bg-[linear-gradient(45deg,#202938_25%,transparent_25%,transparent_75%,#202938_75%),linear-gradient(45deg,#202938_25%,#111827_25%,#111827_75%,#202938_75%)] bg-[length:18px_18px] bg-[position:0_0,9px_9px]"><img src={URL.createObjectURL(layer.blob)} alt={layer.label} className="max-h-full max-w-full object-contain" /></div><p className="mt-2 truncate text-xs font-bold">{layer.label}</p><p className="mt-1 text-[10px] text-white/40">{layer.width} × {layer.height}px</p><button onClick={()=>downloadLayer(layer)} className="mt-2 w-full rounded-lg bg-white/10 px-2 py-2 text-xs font-semibold">Unduh PNG</button></div>)}</div> : <p className="mt-4 text-sm text-white/40">Belum ada layer. Jalankan ekstraksi dari blueprint yang sudah disimpan.</p>}
+        {layers.length ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{layers.map(layer=><div key={layer.key} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="grid aspect-square place-items-center rounded-lg bg-[linear-gradient(45deg,#202938_25%,transparent_25%,transparent_75%,#202938_75%),linear-gradient(45deg,#202938_25%,#111827_25%,#111827_75%,#202938_75%)] bg-[length:18px_18px] bg-[position:0_0,9px_9px]"><img src={layerUrls[layer.key]} alt={layer.label} className="max-h-full max-w-full object-contain" /></div><p className="mt-2 truncate text-xs font-bold">{layer.label}</p><p className="mt-1 text-[10px] text-white/40">{layer.width} × {layer.height}px</p><button onClick={()=>downloadLayer(layer)} className="mt-2 w-full rounded-lg bg-white/10 px-2 py-2 text-xs font-semibold">Unduh PNG</button></div>)}</div> : <p className="mt-4 text-sm text-white/40">Belum ada layer. Jalankan ekstraksi dari blueprint yang sudah disimpan.</p>}
       </section>
 
       <section className="mt-5 rounded-2xl border border-amber-300/20 bg-amber-300/[.04] p-4">
