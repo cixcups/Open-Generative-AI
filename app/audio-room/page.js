@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import NeuralTTSPanel from './NeuralTTSPanel';
 
 const STORAGE_KEY = 'bang-stick-audio-room-v1';
 
@@ -183,6 +184,8 @@ export default function AudioRoomPage() {
             </div>
           </aside>
         </section>
+
+        <NeuralTTSPanel script={script} />
 
         <section className="mt-6 rounded-2xl border border-cyan-300/20 bg-cyan-300/[.045] p-4 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
