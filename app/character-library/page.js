@@ -78,6 +78,7 @@ async function deleteReference(id) {
 export default function CharacterLibraryPage() {
   const inputRef = useRef(null);
   const [references, setReferences] = useState([]);
+  const [selectedReferenceId, setSelectedReferenceId] = useState('');
   const [style, setStyle] = useState('2D');
   const [label, setLabel] = useState('');
   const [notes, setNotes] = useState('');
@@ -92,6 +93,14 @@ export default function CharacterLibraryPage() {
     () => references.filter((item) => item.style === style),
     [references, style]
   );
+  const selectedReference = useMemo(
+    () => references.find((item) => item.id === selectedReferenceId && item.style === style) || null,
+    [references, selectedReferenceId, style]
+  );
+
+  const productionPrompt = selectedReference
+    ? `Gunakan gambar referensi karakter terlampir sebagai identitas utama Bang Stick. Gaya wajib: ${selectedReference.style}. Jangan mencampur gaya 2D dan 3D. Pertahankan kepala bulat putih, tepat dua jambul hitam, tubuh stickman hitam ramping, sarung tangan putih, sepatu putih, wajah, proporsi, dan seluruh detail sesuai referensi. Jangan mendesain ulang, mengganti warna, menambah atau mengurangi anggota/ciri karakter. Integrasikan karakter secara alami ke pencahayaan, perspektif, bayangan, dan lingkungan adegan. Buat gerakan tubuh dan sendi yang nyata, halus, ekspresif, serta konsisten antar-frame; hindari slideshow dan motion graphic statis. Format default YouTube Shorts 9:16. Referensi terpilih: ${selectedReference.label}.${selectedReference.notes ? ` Catatan: ${selectedReference.notes}.` : ''} ${selectedReference.style === '2D' ? 'Gunakan ilustrasi dan animasi 2D; jangan ubah menjadi 3D.' : 'Gunakan karakter 3D; jangan ubah menjadi 2D.'}`
+    : '';
 
   async function refresh() {
     try {
@@ -149,6 +158,27 @@ export default function CharacterLibraryPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleCopyPrompt() {
+    if (!productionPrompt) return;
+    try {
+      await navigator.clipboard.writeText(productionPrompt);
+      setMessage('Prompt identitas berhasil disalin. Lampirkan juga gambar referensi saat menggunakan generator.');
+    } catch {
+      setError('Clipboard tidak tersedia. Coba buka halaman melalui browser yang mendukung penyalinan.');
+    }
+  }
+
+  function handleDownloadReference(item) {
+    const url = URL.createObjectURL(item.blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = item.fileName || `bang-stick-${item.style.toLowerCase()}-reference`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async function handleDelete(item) {
@@ -277,13 +307,33 @@ export default function CharacterLibraryPage() {
                   <div className="p-3">
                     <p className="truncate text-sm font-bold">{item.label}</p>
                     <p className="mt-1 truncate text-[11px] text-white/40">{item.notes || item.fileName}</p>
-                    <button type="button" onClick={() => handleDelete(item)} className="mt-3 text-xs font-semibold text-red-300 hover:text-red-200">Hapus</button>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <button type="button" onClick={() => { setSelectedReferenceId(item.id); setMessage(`Referensi ${item.style} dipilih untuk persiapan produksi.`); setError(''); }} className="text-xs font-bold text-cyan-300 hover:text-cyan-200">Pilih untuk produksi</button>
+                      <button type="button" onClick={() => handleDownloadReference(item)} className="text-xs font-semibold text-white/60 hover:text-white">Unduh</button>
+                      <button type="button" onClick={() => handleDelete(item)} className="text-xs font-semibold text-red-300 hover:text-red-200">Hapus</button>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
           )}
         </section>
+
+        {selectedReference && (
+          <section className="mt-8 rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.05] p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-300">Production handoff</p>
+                <h2 className="mt-1 text-lg font-black">Prompt identitas Bang Stick — {selectedReference.style}</h2>
+                <p className="mt-1 text-xs text-white/50">Referensi terpilih: {selectedReference.label}</p>
+              </div>
+              <button type="button" onClick={handleCopyPrompt} className="rounded-xl bg-cyan-300 px-4 py-3 text-xs font-black text-black hover:bg-cyan-200">Salin prompt</button>
+            </div>
+            <p className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-white/75">{productionPrompt}</p>
+            <p className="mt-3 text-xs leading-5 text-white/45">Langkah berikutnya saat produksi: unduh gambar referensi dari kartu di atas, lalu lampirkan bersama prompt ini. Belum ada pengiriman otomatis ke API.</p>
+            <button type="button" onClick={() => setSelectedReferenceId('')} className="mt-3 text-xs text-white/50 hover:text-white">Batalkan pilihan</button>
+          </section>
+        )}
 
         <p className="mt-8 border-t border-white/10 pt-4 text-xs leading-5 text-white/35">
           Catatan: pustaka ini saat ini tersimpan hanya pada browser dan perangkat tempat kamu mengunggahnya.
