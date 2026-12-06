@@ -82,10 +82,10 @@ export default function SkinningPage() {
   const W=rig?.width||mesh?.dimensions?.width||1000, H=rig?.height||mesh?.dimensions?.height||1000;
   const pose=useMemo(()=>{
     if(!rig?.points||!targets) return null;
-    const p=rig.points, result={};
+    const p=Object.fromEntries(Object.entries(rig.points).map(([key,v])=>[key,{x:v.x*W,y:v.y*H}])), result={};
     for(const side of ['L','R']){
-      const armRoot=p['shoulder'+side], armMid=p['elbow'+side], armEnd=p['wrist'+side], armTarget=targets['wrist'+side];
-      const legRoot=p.hip, legMid=p['knee'+side], legEnd=p['ankle'+side], legTarget=targets['ankle'+side];
+      const armRoot=p['shoulder'+side], armMid=p['elbow'+side], armEnd=p['wrist'+side], armTarget={x:targets['wrist'+side].x*W,y:targets['wrist'+side].y*H};
+      const legRoot=p.hip, legMid=p['knee'+side], legEnd=p['ankle'+side], legTarget={x:targets['ankle'+side].x*W,y:targets['ankle'+side].y*H};
       const armA=distance(armRoot,armMid), armB=distance(armMid,armEnd);
       const legA=distance(legRoot,legMid), legB=distance(legMid,legEnd);
       const armBend=side==='L'?-1:1, legBend=side==='L'?-1:1;
@@ -95,7 +95,7 @@ export default function SkinningPage() {
       result['leg'+side]={knee,target:legTarget,upper:angle(legRoot,knee)-angle(legRoot,legMid),lower:angle(knee,legTarget)-angle(legMid,legEnd)};
     }
     return result;
-  },[rig,targets]);
+  },[rig,targets,W,H]);
   function moveTarget(key,axis,value){
     setTargets(old=>({...old,[key]:{...old[key],[axis]:Number(value)/100}}));
     setMessage('');
@@ -119,6 +119,8 @@ export default function SkinningPage() {
     return <image key={key} href={url} x={layer.left??0} y={layer.top??0} width={layer.width} height={layer.height} preserveAspectRatio="none" transform={transform||undefined}/>;
   }
   function rot(pivot,deg){return 'rotate('+deg+' '+pivot.x+' '+pivot.y+')';}
+  function moveAndRotate(oldPivot,newPivot,deg){return 'translate('+(newPivot.x-oldPivot.x)+' '+(newPivot.y-oldPivot.y)+') rotate('+deg+' '+oldPivot.x+' '+oldPivot.y+')';}
+  const P=p?Object.fromEntries(Object.entries(p).map(([key,v])=>[key,{x:v.x*W,y:v.y*H}])):null;
   const p=rig?.points;
   return <main className="min-h-screen bg-[#080a10] text-white"><div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
     <nav className="flex flex-wrap gap-4 text-xs font-semibold text-cyan-300"><a href="/animation-studio">← Animation Studio</a><a href="/animation-studio/rigging">Rigging Setup</a><a href="/animation-studio/rigging/mesh">Mesh Segmentation</a><a href="/animation-studio/rigging/extract">Layer Extraction</a><a href="/animation-studio/keyframes">Keyframe Lab</a></nav>
@@ -135,12 +137,12 @@ export default function SkinningPage() {
       <section className="rounded-2xl border border-white/10 bg-[#111620] p-3 sm:p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-bold">Preview cutout rig</h2><span className="text-[10px] text-emerald-300">2-bone IK aktif</span></div>
         <div className="mt-3 overflow-hidden rounded-xl bg-[linear-gradient(45deg,#202938_25%,transparent_25%,transparent_75%,#202938_75%),linear-gradient(45deg,#202938_25%,#111827_25%,#111827_75%,#202938_75%)] bg-[length:22px_22px] bg-[position:0_0,11px_11px]">
           <svg viewBox={'0 0 '+W+' '+H} className="h-auto max-h-[72vh] w-full" role="img" aria-label="Preview layer Bang Stick dengan perhitungan inverse kinematics">
-            {drawLayer('torso',rot(p.hip,torsoTurn))}
-            {drawLayer('upperLegL',rot(p.hip,pose.legL.upper))}{drawLayer('lowerLegL',rot(p.kneeL,pose.legL.lower))}{drawLayer('shoeL',rot(p.ankleL,pose.legL.lower))}
-            {drawLayer('upperLegR',rot(p.hip,pose.legR.upper))}{drawLayer('lowerLegR',rot(p.kneeR,pose.legR.lower))}{drawLayer('shoeR',rot(p.ankleR,pose.legR.lower))}
-            {drawLayer('upperArmL',rot(p.shoulderL,pose.armL.upper))}{drawLayer('lowerArmL',rot(p.elbowL,pose.armL.lower))}{drawLayer('gloveL',rot(p.wristL,pose.armL.lower))}
-            {drawLayer('upperArmR',rot(p.shoulderR,pose.armR.upper))}{drawLayer('lowerArmR',rot(p.elbowR,pose.armR.lower))}{drawLayer('gloveR',rot(p.wristR,pose.armR.lower))}
-            {drawLayer('head',rot(p.neck,headTurn))}
+            {drawLayer('torso',rot(P.hip,torsoTurn))}
+            {drawLayer('upperLegL',rot(P.hip,pose.legL.upper))}{drawLayer('lowerLegL',moveAndRotate(P.kneeL,pose.legL.knee,pose.legL.lower))}{drawLayer('shoeL',moveAndRotate(P.ankleL,pose.legL.target,pose.legL.lower))}
+            {drawLayer('upperLegR',rot(P.hip,pose.legR.upper))}{drawLayer('lowerLegR',moveAndRotate(P.kneeR,pose.legR.knee,pose.legR.lower))}{drawLayer('shoeR',moveAndRotate(P.ankleR,pose.legR.target,pose.legR.lower))}
+            {drawLayer('upperArmL',rot(P.shoulderL,pose.armL.upper))}{drawLayer('lowerArmL',moveAndRotate(P.elbowL,pose.armL.elbow,pose.armL.lower))}{drawLayer('gloveL',moveAndRotate(P.wristL,pose.armL.target,pose.armL.lower))}
+            {drawLayer('upperArmR',rot(P.shoulderR,pose.armR.upper))}{drawLayer('lowerArmR',moveAndRotate(P.elbowR,pose.armR.elbow,pose.armR.lower))}{drawLayer('gloveR',moveAndRotate(P.wristR,pose.armR.target,pose.armR.lower))}
+            {drawLayer('head',rot(P.neck,headTurn))}
             <g fill="#22d3ee" stroke="#082f49" strokeWidth={Math.max(1,W/700)} opacity=".85">
               {['L','R'].map(s=><g key={s}><circle cx={pose['arm'+s].elbow.x} cy={pose['arm'+s].elbow.y} r={W*.008}/><circle cx={pose['leg'+s].knee.x} cy={pose['leg'+s].knee.y} r={W*.008}/></g>)}
             </g>
