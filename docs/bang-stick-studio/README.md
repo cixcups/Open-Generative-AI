@@ -84,3 +84,8 @@ A local browser-based Keyframe & Motion Lab is available at `/animation-studio/k
 ## Official 2D Rigging Setup milestone
 
 A new route `/animation-studio/rigging` allows the user to select their official 2D character image, mark 13 anatomical joint landmarks, inspect the connected bone guide, and save/export a rig blueprint locally in IndexedDB/JSON. The original reference image is stored unchanged; no generated substitute is used. This is a landmark-and-bone blueprint only: mesh segmentation, skinning, deformation, inverse kinematics, and MP4 rendering are not implemented yet. The saved blueprint is a prerequisite for validating a deformation rig against the exact official character art.
+
+
+## Manual 2D Mesh Segmentation milestone
+
+Added `/animation-studio/rigging/mesh`. The user can upload a single-pose 2D character asset, manually outline up to ten body regions as polygons, undo points, save the source image and polygon metadata in browser IndexedDB, and export a JSON blueprint. The UI explicitly distinguishes this annotation blueprint from actual image-layer extraction, mesh deformation, skinning, inverse kinematics, and MP4 rendering, which are not implemented yet. Multi-pose reference sheets should first be cropped to one full-body pose to avoid overlapping character boundaries.
