@@ -160,7 +160,7 @@ export default function AnimationStudioPage() {
     <main className="min-h-screen bg-[#07090d] text-white">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-9">
         <nav className="flex flex-wrap gap-4 text-xs font-semibold text-cyan-300">
-          <a href="/studio">← Studio utama</a><a href="/character-library">Character Library</a><a href="/script-room">Script Room</a><a href="/quality-control">Quality Control</a><a href="/animation-studio/keyframes">Keyframe Lab</a>
+          <a href="/studio">← Studio utama</a><a href="/character-library">Character Library</a><a href="/script-room">Script Room</a><a href="/quality-control">Quality Control</a><a href="/animation-studio/keyframes">Keyframe Lab</a><a href="/animation-studio/rigging">Official 2D Rigging</a>
         </nav>
         <header className="mt-7">
           <p className="text-xs font-bold uppercase tracking-[.22em] text-cyan-300">Bang Stick AI Studio · Production workspace</p>
