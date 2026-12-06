@@ -106,7 +106,7 @@ export default function MeshSegmentationPage() {
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
       <nav className="flex flex-wrap gap-4 text-xs font-semibold text-cyan-300">
         <a href="/animation-studio">← Animation Studio</a>
-        <a href="/animation-studio/rigging">Official 2D Rigging</a>\n        <a href="/animation-studio/rigging/extract">Layer Extraction</a>
+        <a href="/animation-studio/rigging">Official 2D Rigging</a>\n        <a href="/animation-studio/rigging/extract">Layer Extraction</a>\n        <a href="/animation-studio/rigging/skinning">Skinning & IK</a>
         <a href="/animation-studio/keyframes">Keyframe Lab</a>
       </nav>
       <header className="mt-7">
