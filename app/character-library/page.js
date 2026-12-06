@@ -12,6 +12,16 @@ const CHARACTER_RULES = [
   'Wajah, proporsi, bentuk, dan detail harus mengikuti referensi resmi.',
 ];
 
+function StoredReferenceImage({ blob, label }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    const url = URL.createObjectURL(blob);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+  return src ? <img src={src} alt={label} className="max-h-full max-w-full object-contain" /> : null;
+}
+
 function openReferenceDb() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
@@ -118,7 +128,7 @@ export default function CharacterLibraryPage() {
     setMessage('');
     try {
       const reference = {
-        id: crypto.randomUUID(),
+        id: globalThis.crypto?.randomUUID?.() || `ref-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         style,
         label: label.trim() || `Bang Stick resmi ${style}`,
         notes: notes.trim(),
@@ -262,7 +272,7 @@ export default function CharacterLibraryPage() {
               {filteredReferences.map((item) => (
                 <article key={item.id} className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">
                   <div className="grid aspect-square place-items-center bg-black/30 p-3">
-                    <img src={URL.createObjectURL(item.blob)} alt={item.label} className="max-h-full max-w-full object-contain" />
+                    <StoredReferenceImage blob={item.blob} label={item.label} />
                   </div>
                   <div className="p-3">
                     <p className="truncate text-sm font-bold">{item.label}</p>
