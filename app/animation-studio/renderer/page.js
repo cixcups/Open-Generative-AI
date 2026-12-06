@@ -43,12 +43,12 @@ function paintBackground(ctx,t) {
   floor.addColorStop(0,'rgba(8,12,22,0)');floor.addColorStop(1,'rgba(1,3,8,.9)');
   ctx.fillStyle=floor;ctx.fillRect(0,H*.7,W,H*.3);
 }
-function drawImage(ctx,img,layer,basePivot,newPivot,rotation,scale) {
+function drawImage(ctx,img,layer,basePivot,newPivot,rotation,scale,ox,oy) {
   if(!img||!layer)return;
   ctx.save();
   ctx.translate(newPivot.x-basePivot.x,newPivot.y-basePivot.y);
   ctx.translate(basePivot.x,basePivot.y);ctx.rotate(rotation);ctx.translate(-basePivot.x,-basePivot.y);
-  ctx.drawImage(img,layer.left??0,layer.top??0,layer.width,layer.height);
+  ctx.drawImage(img,ox+(layer.left??0)*scale,oy+(layer.top??0)*scale,layer.width*scale,layer.height*scale);
   ctx.restore();
 }
 function drawCharacter(ctx,rig,layers,images,t) {
@@ -71,20 +71,20 @@ function drawCharacter(ctx,rig,layers,images,t) {
   const turn=t*Math.PI*2;
   ctx.save();ctx.translate(Math.sin(turn)*5,Math.abs(Math.sin(turn*2))*(-9));
   ctx.save();ctx.globalAlpha=.38;ctx.filter='blur(28px)';ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(W*.5,H*.84,190,36,0,0,Math.PI*2);ctx.fill();ctx.restore();
-  drawImage(ctx,images.torso,layerBy.torso,P.hip,P.hip,Math.sin(turn)*.025,scale);
+  drawImage(ctx,images.torso,layerBy.torso,P.hip,P.hip,Math.sin(turn)*.025,scale,ox,oy);
   for(const side of ['L','R']){
     const q=pose['leg'+side];
-    drawImage(ctx,images['upperLeg'+side],layerBy['upperLeg'+side],P.hip,P.hip,q.upper,scale);
-    drawImage(ctx,images['lowerLeg'+side],layerBy['lowerLeg'+side],P['knee'+side],q.knee,q.lower,scale);
-    drawImage(ctx,images['shoe'+side],layerBy['shoe'+side],P['ankle'+side],q.target,q.lower,scale);
+    drawImage(ctx,images['upperLeg'+side],layerBy['upperLeg'+side],P.hip,P.hip,q.upper,scale,ox,oy);
+    drawImage(ctx,images['lowerLeg'+side],layerBy['lowerLeg'+side],P['knee'+side],q.knee,q.lower,scale,ox,oy);
+    drawImage(ctx,images['shoe'+side],layerBy['shoe'+side],P['ankle'+side],q.target,q.lower,scale,ox,oy);
   }
   for(const side of ['L','R']){
     const q=pose['arm'+side];
-    drawImage(ctx,images['upperArm'+side],layerBy['upperArm'+side],P['shoulder'+side],P['shoulder'+side],q.upper,scale);
-    drawImage(ctx,images['lowerArm'+side],layerBy['lowerArm'+side],P['elbow'+side],q.elbow,q.lower,scale);
-    drawImage(ctx,images['glove'+side],layerBy['glove'+side],P['wrist'+side],q.target,q.lower,scale);
+    drawImage(ctx,images['upperArm'+side],layerBy['upperArm'+side],P['shoulder'+side],P['shoulder'+side],q.upper,scale,ox,oy);
+    drawImage(ctx,images['lowerArm'+side],layerBy['lowerArm'+side],P['elbow'+side],q.elbow,q.lower,scale,ox,oy);
+    drawImage(ctx,images['glove'+side],layerBy['glove'+side],P['wrist'+side],q.target,q.lower,scale,ox,oy);
   }
-  drawImage(ctx,images.head,layerBy.head,P.neck,P.neck,Math.sin(turn*.5)*.035,scale);
+  drawImage(ctx,images.head,layerBy.head,P.neck,P.neck,Math.sin(turn*.5)*.035,scale,ox,oy);
   ctx.restore();
 }
 export default function RendererPage() {
