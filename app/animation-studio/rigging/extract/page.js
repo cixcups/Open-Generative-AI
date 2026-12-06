@@ -118,7 +118,7 @@ export default function LayerExtractionPage() {
         ctx.drawImage(bitmap, -minX, -minY);
         ctx.restore();
         const blob = await blobFromCanvas(canvas);
-        made.push({ key, label: labelFor(key, selected.segments), blob, width: cw, height: ch, mimeType: 'image/png' });
+        made.push({ key, label: labelFor(key, selected.segments), blob, width: cw, height: ch, left: minX, top: minY, sourceWidth: w, sourceHeight: h, mimeType: 'image/png' });
       }
       bitmap.close?.();
       await putLayers(selected.id, made);
