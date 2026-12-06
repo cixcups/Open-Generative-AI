@@ -89,3 +89,10 @@ A new route `/animation-studio/rigging` allows the user to select their official
 ## Manual 2D Mesh Segmentation milestone
 
 Added `/animation-studio/rigging/mesh`. The user can upload a single-pose 2D character asset, manually outline up to ten body regions as polygons, undo points, save the source image and polygon metadata in browser IndexedDB, and export a JSON blueprint. The UI explicitly distinguishes this annotation blueprint from actual image-layer extraction, mesh deformation, skinning, inverse kinematics, and MP4 rendering, which are not implemented yet. Multi-pose reference sheets should first be cropped to one full-body pose to avoid overlapping character boundaries.
+
+
+## Transparent Layer Extraction milestone
+
+Added `/animation-studio/rigging/extract`. It reads a saved manual mesh blueprint from browser IndexedDB, clips the source image to each polygon using Canvas 2D, creates separate transparent PNG blobs, stores them with the blueprint, previews the layers, and supports individual or sequential downloads. The original source image remains unchanged.
+
+This is alpha-cutout extraction only. It does not infer anatomy, reconstruct hidden pixels behind overlapping limbs, inpaint missing regions, create deformation meshes, or implement skinning/IK. A single isolated pose with carefully outlined regions is required; all outputs need visual inspection before rigging.
