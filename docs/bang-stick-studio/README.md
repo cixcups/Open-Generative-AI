@@ -32,7 +32,7 @@ A local-first Script Room is available at `/script-room`, with a shortcut in the
 - **Image Studio:** scene art and background generation, with explicit model-cost disclosure.
 - **Animation Studio:** character motion, camera movement, scene continuity, and clip assembly.
 - **Audio Room:** narration drafts, voice assets, ambience, and sound effects; audio remains optional.
-- **Edit & Review:** timeline, pacing, audio levels, captions, export checks, and final approval gate.
+- **Quality Control Studio:** available at `/quality-control`; locally previews a selected video, reads basic dimensions/duration, and provides a Bang Stick format, character, animation, audio, and story checklist with report export.
 - **Production Agents:** scriptwriter, researcher, art director, animator, editor, and quality reviewer.
 - **Workflow Board:** available at `/production-workflow`; tracks each production stage, notes, progress, and a local final-video approval checkpoint. It does not upload or publish.
 
@@ -47,7 +47,7 @@ The web app and mobile browser do not automatically provide local GPU inference.
 1. **Foundation and branding:** app metadata and this project specification.
 2. **Character library:** upload and reuse approved Bang Stick reference assets without changing their design.
 3. **Shorts production workflow:** available as a local-first board at `/production-workflow`; tracks script → scenes → references → assets → animation → edit → review.
-4. **Quality controls:** aspect ratio, frame rate, resolution, character consistency, audio levels, and export validation.
+4. **Quality controls:** available at `/quality-control`; checks browser-readable aspect ratio, dimensions, and duration, plus a manual checklist for frame rate, codec, character consistency, animation, audio, story, and final viewing.
 5. **Agent orchestration:** connect production roles with checkpoints and transparent task status.
 6. **Deployment:** configure a free hosting path where feasible, with clear limits for build minutes, storage, bandwidth, and model costs.
 
@@ -62,3 +62,8 @@ The web app and mobile browser do not automatically provide local GPU inference.
 ## Production Workflow milestone
 
 A local-first Production Workflow board is available at `/production-workflow`, linked from the studio header. It tracks seven stages (script/research, scene breakdown, references, assets, animation, editing/audio, and final quality review), per-stage status and notes, overall progress, and a separate human final-video approval checkbox. It autosaves in localStorage and exports a JSON backup or copies a text summary. Changing any stage status clears the final approval marker so the latest video must be reviewed again. The approval marker is only a local record; there is no upload, scheduling, publishing, generator call, or paid API integration.
+
+
+## Quality Control Studio milestone
+
+A local-only Quality Control Studio is available at `/quality-control`, linked from the studio header. The user can select a local video for browser preview and basic metadata inspection (width, height, duration, and aspect ratio), then complete a manual checklist for 9:16 format, Full HD resolution, frame rate, codec, duration, official Bang Stick identity, 2D/3D separation, full-joint animation, visual integration, continuity, narration, audio balance, captions, factual accuracy, opening/ending, and full playback review. It can copy or export a plain-text QC report. The video is not uploaded. Browser metadata cannot reliably validate FPS, codec, bitrate, audio quality, lip-sync, animation quality, or character identity; those require manual inspection in a suitable editor/player. Checklist completion is not automatic certification and does not grant publication approval.
