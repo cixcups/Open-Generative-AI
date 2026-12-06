@@ -34,7 +34,7 @@ A local-first Script Room is available at `/script-room`, with a shortcut in the
 - **Audio Room:** narration drafts, voice assets, ambience, and sound effects; audio remains optional.
 - **Edit & Review:** timeline, pacing, audio levels, captions, export checks, and final approval gate.
 - **Production Agents:** scriptwriter, researcher, art director, animator, editor, and quality reviewer.
-- **Workflow Board:** visible task states and human approval checkpoints.
+- **Workflow Board:** available at `/production-workflow`; tracks each production stage, notes, progress, and a local final-video approval checkpoint. It does not upload or publish.
 
 ## Cost and execution policy
 
@@ -46,7 +46,7 @@ The web app and mobile browser do not automatically provide local GPU inference.
 
 1. **Foundation and branding:** app metadata and this project specification.
 2. **Character library:** upload and reuse approved Bang Stick reference assets without changing their design.
-3. **Shorts production workflow:** script → scenes → assets → animation → edit → review.
+3. **Shorts production workflow:** available as a local-first board at `/production-workflow`; tracks script → scenes → references → assets → animation → edit → review.
 4. **Quality controls:** aspect ratio, frame rate, resolution, character consistency, audio levels, and export validation.
 5. **Agent orchestration:** connect production roles with checkpoints and transparent task status.
 6. **Deployment:** configure a free hosting path where feasible, with clear limits for build minutes, storage, bandwidth, and model costs.
@@ -57,3 +57,8 @@ The web app and mobile browser do not automatically provide local GPU inference.
 - No automatic upload or publication.
 - No merge of a proposed change into the default branch until the user has reviewed it.
 - Keep experimental changes on a separate feature branch and provide a reviewable pull request.
+
+
+## Production Workflow milestone
+
+A local-first Production Workflow board is available at `/production-workflow`, linked from the studio header. It tracks seven stages (script/research, scene breakdown, references, assets, animation, editing/audio, and final quality review), per-stage status and notes, overall progress, and a separate human final-video approval checkbox. It autosaves in localStorage and exports a JSON backup or copies a text summary. Changing any stage status clears the final approval marker so the latest video must be reviewed again. The approval marker is only a local record; there is no upload, scheduling, publishing, generator call, or paid API integration.
