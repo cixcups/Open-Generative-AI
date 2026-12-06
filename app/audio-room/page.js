@@ -183,6 +183,34 @@ export default function AudioRoomPage() {
             </div>
           </aside>
         </section>
+
+        <section className="mt-6 rounded-2xl border border-cyan-300/20 bg-cyan-300/[.045] p-4 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-200">Neural TTS · Uji suara Indonesia</p>
+              <h2 className="mt-2 text-xl font-black">Studio suara neural gratis</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/60">
+                Panel ini memuat demo ArboTTS resmi dari pengembangnya. Pemrosesan berjalan di browser dan model diunduh saat pertama kali digunakan. Salin naskah dari kolom di atas, lalu tempel ke panel ini untuk mencoba suara neural Bahasa Indonesia.
+              </p>
+            </div>
+            <a href="https://arbo-team.github.io/arbotts-demo/" target="_blank" rel="noreferrer" className="rounded-xl border border-cyan-200/30 bg-cyan-200/10 px-4 py-2.5 text-sm font-bold text-cyan-100 hover:bg-cyan-200/20">
+              Buka demo resmi ↗
+            </a>
+          </div>
+          <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-white">
+            <iframe
+              title="Demo neural text-to-speech ArboTTS"
+              src="https://arbo-team.github.io/arbotts-demo/"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="clipboard-read; clipboard-write"
+              className="h-[760px] w-full bg-white"
+            />
+          </div>
+          <p className="mt-3 text-xs leading-5 text-white/45">
+            Catatan: ini masih panel demo eksternal yang disematkan, belum mesin TTS internal Bang Stick Studio. Jika panel tidak tampil karena kebijakan situs asal, gunakan tombol “Buka demo resmi”. Tidak ada API berbayar yang dipanggil oleh Bang Stick Studio.
+          </p>
+        </section>
       </div>
     </main>
   );
