@@ -21,10 +21,14 @@ Customize this open-source generative media workspace into a private production 
 
 A first browser-only Character Library is available at `/character-library`, with a shortcut in the studio header. It separates 2D and 3D references and stores user-uploaded images as Blobs in IndexedDB on the current device. The images are not sent to the server or model providers by this library. Browser/site-data deletion may remove them. The library is not yet connected to image/video generation prompts; that integration is a later milestone.
 
+## Script Room milestone
+
+A local-first Script Room is available at `/script-room`, with a shortcut in the studio header. It supports project metadata, the main script, research/fact-check notes, scene-by-scene timing, narration/dialogue, visual direction, character/camera motion, and music/SFX notes. It autosaves to localStorage in the current browser and can export a JSON backup or copy a production brief. It does not call a model API or upload the project. Browser/site-data deletion may remove the local project.
+
 ## Planned workspaces
 
 - **Character Library:** reference images, approved character variants, style notes, and reusable prompts.
-- **Script Room:** Indonesian scripts, scene breakdowns, timing, and fact-check notes.
+- **Script Room:** available locally at `/script-room`; Indonesian scripts, scene breakdowns, timing, and fact-check notes.
 - **Image Studio:** scene art and background generation, with explicit model-cost disclosure.
 - **Animation Studio:** character motion, camera movement, scene continuity, and clip assembly.
 - **Audio Room:** narration drafts, voice assets, ambience, and sound effects; audio remains optional.
