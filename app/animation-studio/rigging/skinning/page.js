@@ -50,6 +50,9 @@ export default function SkinningPage() {
   const [error,setError]=useState('');
   const [message,setMessage]=useState('');
   const [motion,setMotion]=useState('');
+  const [timeline,setTimeline]=useState([]);
+  const [timelineTime,setTimelineTime]=useState(0);
+  const [timelinePlaying,setTimelinePlaying]=useState(false);
 
   useEffect(()=>{readStores().then(data=>{
     setRigs(data.rigs); setMeshes(data.meshes);
@@ -97,6 +100,34 @@ export default function SkinningPage() {
     frame=requestAnimationFrame(tick);
     return ()=>cancelAnimationFrame(frame);
   },[motion,rig]);
+  function sampleTimeline(frames,time){
+    if(!frames.length)return null;
+    const sorted=[...frames].sort((a,b)=>a.time-b.time);
+    if(time<=sorted[0].time)return sorted[0];
+    if(time>=sorted[sorted.length-1].time)return sorted[sorted.length-1];
+    let a=sorted[0],b=sorted[sorted.length-1];
+    for(let i=0;i<sorted.length-1;i++){if(time>=sorted[i].time&&time<=sorted[i+1].time){a=sorted[i];b=sorted[i+1];break;}}
+    const t=(time-a.time)/Math.max(.001,b.time-a.time),e=t*t*(3-2*t);
+    const mix=(x,y)=>x+(y-x)*e;
+    const targets={};
+    for(const key of ['wristL','wristR','ankleL','ankleR'])targets[key]={x:mix(a.targets[key].x,b.targets[key].x),y:mix(a.targets[key].y,b.targets[key].y)};
+    return {targets,headTurn:mix(a.headTurn,b.headTurn),torsoTurn:mix(a.torsoTurn,b.torsoTurn)};
+  }
+  useEffect(()=>{
+    if(!timelinePlaying||timeline.length<1)return undefined;
+    let raf=0,last=0;
+    const end=Math.max(0,...timeline.map(k=>k.time));
+    const tick=(now)=>{
+      if(!last)last=now;
+      const next=timelineTime+(now-last)/1000;last=now;
+      if(next>=end){setTimelineTime(end);const sample=sampleTimeline(timeline,end);if(sample){setTargets(sample.targets);setHeadTurn(sample.headTurn);setTorsoTurn(sample.torsoTurn);}setTimelinePlaying(false);return;}
+      setTimelineTime(next);
+      const sample=sampleTimeline(timeline,next);if(sample){setTargets(sample.targets);setHeadTurn(sample.headTurn);setTorsoTurn(sample.torsoTurn);}
+      raf=requestAnimationFrame(tick);
+    };
+    raf=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(raf);
+  },[timelinePlaying]);
   const layers=mesh?.extractedLayers||[];
   const byKey=useMemo(()=>layerByKey(layers),[layers]);
   const compatible=!!(rig&&mesh&&rig.width===mesh.dimensions?.width&&rig.height===mesh.dimensions?.height);
@@ -124,10 +155,23 @@ export default function SkinningPage() {
     setTargets(old=>({...old,[key]:{...old[key],[axis]:Number(value)/100}}));
     setMessage('');
   }
+  function saveTimelineKey(){
+    if(!targets)return;
+    const frame={id:'ikf-'+Date.now(),time:Number(timelineTime.toFixed(2)),targets:JSON.parse(JSON.stringify(targets)),headTurn,torsoTurn};
+    setTimeline(old=>[...old.filter(k=>Math.abs(k.time-frame.time)>.04),frame].sort((a,b)=>a.time-b.time));
+    setMessage('Keyframe IK tersimpan pada '+frame.time.toFixed(2)+' detik.');
+  }
+  function removeTimelineKey(id){setTimeline(old=>old.filter(k=>k.id!==id));}
+  function exportTimeline(){
+    const data={project:'Bang Stick Official 2D IK Animation',version:1,rigId,meshId,coordinateSystem:'normalized-0-to-1',interpolation:'smoothstep',duration:Math.max(0,...timeline.map(k=>k.time)),frames:[...timeline].sort((a,b)=>a.time-b.time)};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='bang-stick-ik-animation.json';a.click();URL.revokeObjectURL(url);
+    setMessage('Animasi IK diekspor sebagai JSON.');
+  }
   function reset(){
     if(!rig?.points)return;
     const p=rig.points;
-    setMotion('');
+    setMotion('');setTimelinePlaying(false);setTimelineTime(0);
     setTargets({wristL:clone(p.wristL),wristR:clone(p.wristR),ankleL:clone(p.ankleL),ankleR:clone(p.ankleR)});
     setHeadTurn(0);setTorsoTurn(0);setMessage('Pose dikembalikan ke posisi blueprint.');
   }
@@ -178,6 +222,13 @@ export default function SkinningPage() {
         <h2 className="font-bold">Preset gerakan 2D</h2><p className="mt-1 text-xs text-white/45">Uji gerakan sendi otomatis pada rig cutout yang dipilih.</p>
         <div className="mt-3 grid grid-cols-2 gap-2">{[["idle","Idle"],["walk","Berjalan"],["run","Berlari"],["jump","Melompat"],["point","Menunjuk"]].map(([key,label])=><button key={key} onClick={()=>setMotion(motion===key?"":key)} className={"rounded-lg border px-3 py-2 text-xs font-bold "+(motion===key?"border-cyan-300 bg-cyan-300 text-black":"border-white/15 bg-white/5 text-white")}>{motion===key?"■ ":"▶ "}{label}</button>)}</div>
         <p className="mt-2 text-[10px] text-white/40">{motion?"Preset aktif: "+motion+". Tekan tombol yang sama untuk berhenti.":"Pilih preset untuk melihat gerakan otomatis."}</p><div className="my-4 border-t border-white/10 pt-4"></div>
+        <div className="mb-5 rounded-xl border border-cyan-300/20 bg-cyan-300/[.04] p-3">
+          <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Timeline IK terpadu</h2><span className="text-[10px] text-cyan-200">{timeline.length} keyframe</span></div>
+          <p className="mt-1 text-[11px] text-white/45">Simpan pose sendi aktual, lalu putar interpolasi antar-keyframe pada rig karakter.</p>
+          <label className="mt-3 block text-xs text-white/60">Waktu: {timelineTime.toFixed(2)} detik<input type="range" min="0" max="10" step=".05" value={timelineTime} onChange={e=>{setTimelinePlaying(false);setMotion("");setTimelineTime(Number(e.target.value));}} className="mt-2 w-full accent-cyan-300"/></label>
+          <div className="mt-3 flex flex-wrap gap-2"><button onClick={saveTimelineKey} className="rounded-lg bg-cyan-300 px-3 py-2 text-xs font-black text-black">＋ Simpan keyframe</button><button onClick={()=>{setMotion("");setTimelinePlaying(true);}} disabled={timeline.length<1} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold disabled:opacity-30">▶ Putar timeline</button><button onClick={()=>setTimelinePlaying(false)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">Ⅱ Jeda</button><button onClick={exportTimeline} disabled={!timeline.length} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold disabled:opacity-30">Ekspor animasi</button></div>
+          <div className="mt-3 space-y-1">{[...timeline].sort((a,b)=>a.time-b.time).map(k=><div key={k.id} className="flex items-center justify-between rounded-lg bg-black/20 px-2 py-2 text-[11px]"><button onClick={()=>{setTimelinePlaying(false);setTimelineTime(k.time);setTargets(k.targets);setHeadTurn(k.headTurn);setTorsoTurn(k.torsoTurn);}} className="text-cyan-200">◆ {k.time.toFixed(2)}s · pose IK</button><button onClick={()=>removeTimelineKey(k.id)} className="text-red-300">Hapus</button></div>)}</div>
+        </div>
         <h2 className="font-bold">Kontrol target IK</h2><p className="mt-1 text-xs text-white/45">Geser target ujung tangan dan kaki. Siku/lutut dihitung otomatis.</p>
         <div className="mt-4 space-y-4">{[['wristL','Target tangan kiri'],['wristR','Target tangan kanan'],['ankleL','Target kaki kiri'],['ankleR','Target kaki kanan']].map(([key,label])=><div key={key} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="text-xs font-bold">{label}</div>{['x','y'].map(axis=><label key={axis} className="mt-3 block text-[11px] text-white/55"><span className="flex justify-between"><span>{axis.toUpperCase()}</span><b>{Math.round(targets[key][axis]*100)}%</b></span><input type="range" min="0" max="100" value={Math.round(targets[key][axis]*100)} onChange={e=>moveTarget(key,axis,e.target.value)} className="mt-1 w-full accent-cyan-300"/></label>)}</div>)}</div>
         <label className="mt-4 block text-xs text-white/60">Rotasi kepala <b className="float-right text-cyan-200">{headTurn}°</b><input type="range" min="-30" max="30" value={headTurn} onChange={e=>setHeadTurn(Number(e.target.value))} className="mt-2 w-full accent-cyan-300"/></label>
