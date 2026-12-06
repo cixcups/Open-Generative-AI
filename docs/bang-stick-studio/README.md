@@ -17,6 +17,10 @@ Customize this open-source generative media workspace into a private production 
 9. Do not publish, upload, or schedule a video without the user's approval of the final video.
 10. Keep the mobile browser experience usable, especially on Android.
 
+## Character Library milestone
+
+A first browser-only Character Library is available at `/character-library`, with a shortcut in the studio header. It separates 2D and 3D references and stores user-uploaded images as Blobs in IndexedDB on the current device. The images are not sent to the server or model providers by this library. Browser/site-data deletion may remove them. The library is not yet connected to image/video generation prompts; that integration is a later milestone.
+
 ## Planned workspaces
 
 - **Character Library:** reference images, approved character variants, style notes, and reusable prompts.
