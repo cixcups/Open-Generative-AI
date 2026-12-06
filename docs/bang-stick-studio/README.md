@@ -67,3 +67,10 @@ A local-first Production Workflow board is available at `/production-workflow`, 
 ## Quality Control Studio milestone
 
 A local-only Quality Control Studio is available at `/quality-control`, linked from the studio header. The user can select a local video for browser preview and basic metadata inspection (width, height, duration, and aspect ratio), then complete a manual checklist for 9:16 format, Full HD resolution, frame rate, codec, duration, official Bang Stick identity, 2D/3D separation, full-joint animation, visual integration, continuity, narration, audio balance, captions, factual accuracy, opening/ending, and full playback review. It can copy or export a plain-text QC report. The video is not uploaded. Browser metadata cannot reliably validate FPS, codec, bitrate, audio quality, lip-sync, animation quality, or character identity; those require manual inspection in a suitable editor/player. Checklist completion is not automatic certification and does not grant publication approval.
+
+
+## Animation Production Studio milestone
+
+A local-first Animation Production Studio is available at `/animation-studio`. It provides project settings, scene timeline and duration, per-scene action/expression/background/lighting/camera direction, editable joint-angle blocking, a schematic pose preview, and JSON/text production-brief export. It links to Character Library, Script Room, and Quality Control Studio. Project data is stored in the current browser's localStorage; export backups before clearing browser/site data.
+
+The pose preview is a planning sketch, not the official Bang Stick character asset. This milestone does not yet provide character rigging, keyframe interpolation, compositing, or automatic MP4 rendering. Those require a validated character rig and an animation/render engine integration. No model API, paid generation, upload, or publishing is triggered.
