@@ -74,3 +74,8 @@ A local-only Quality Control Studio is available at `/quality-control`, linked f
 A local-first Animation Production Studio is available at `/animation-studio`. It provides project settings, scene timeline and duration, per-scene action/expression/background/lighting/camera direction, editable joint-angle blocking, a schematic pose preview, and JSON/text production-brief export. It links to Character Library, Script Room, and Quality Control Studio. Project data is stored in the current browser's localStorage; export backups before clearing browser/site data.
 
 The pose preview is a planning sketch, not the official Bang Stick character asset. This milestone does not yet provide character rigging, keyframe interpolation, compositing, or automatic MP4 rendering. Those require a validated character rig and an animation/render engine integration. No model API, paid generation, upload, or publishing is triggered.
+
+
+## Keyframe & Motion Lab milestone
+
+A local browser-based Keyframe & Motion Lab is available at `/animation-studio/keyframes`, linked from Animation Production Studio. It supports six-joint pose editing, a time scrubber, playback, adding/updating/removing keyframes, smoothstep interpolation between poses, a visual keyframe timeline, and JSON export. It uses a schematic proxy rig strictly for motion-system testing; it is not the official Bang Stick asset and does not create a final MP4. The next integration step is a separately validated 2D/3D character rig based on the user's official references, followed by a render-engine connection.
