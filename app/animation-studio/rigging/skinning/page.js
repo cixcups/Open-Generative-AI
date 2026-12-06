@@ -49,6 +49,7 @@ export default function SkinningPage() {
   const [torsoTurn,setTorsoTurn]=useState(0);
   const [error,setError]=useState('');
   const [message,setMessage]=useState('');
+  const [motion,setMotion]=useState('');
 
   useEffect(()=>{readStores().then(data=>{
     setRigs(data.rigs); setMeshes(data.meshes);
@@ -73,6 +74,29 @@ export default function SkinningPage() {
     });
     setHeadTurn(0);setTorsoTurn(0);
   },[rigId,rig]);
+  useEffect(()=>{
+    if(!motion||!rig?.points) return undefined;
+    let frame=0, start=0;
+    const base=rig.points;
+    const tick=(now)=>{
+      if(!start) start=now;
+      const t=(now-start)/1000, w=2*Math.PI*(motion==='run'?2.2:motion==='walk'?1.25:motion==='jump'?0.8:1);
+      const s=Math.sin(t*w), c=Math.cos(t*w);
+      const amp=motion==='run'?0.13:motion==='walk'?0.075:motion==='jump'?0.035:0.015;
+      const next={};
+      for(const side of ['L','R']){
+        const sign=side==='L'?1:-1;
+        next['wrist'+side]={x:base['wrist'+side].x+(motion==='point'&&side==='R'?0.18:motion==='point'?0:amp*s*sign),y:base['wrist'+side].y+(motion==='point'&&side==='R'?-0.12:motion==='jump'?-0.12*Math.max(0,s):amp*(1-c)*0.18)};
+        next['ankle'+side]={x:base['ankle'+side].x+(motion==='point'?0:amp*s*-sign),y:base['ankle'+side].y-(motion==='jump'?0.16*Math.max(0,s):motion==='idle'?0:0.045*Math.max(0,s*sign))};
+      }
+      setTargets(next);
+      setHeadTurn(motion==='point'?8:Math.sin(t*w*.5)*4);
+      setTorsoTurn(motion==='run'?s*8:motion==='walk'?s*4:motion==='point'?-5:0);
+      frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(frame);
+  },[motion,rig]);
   const layers=mesh?.extractedLayers||[];
   const byKey=useMemo(()=>layerByKey(layers),[layers]);
   const compatible=!!(rig&&mesh&&rig.width===mesh.dimensions?.width&&rig.height===mesh.dimensions?.height);
@@ -103,6 +127,7 @@ export default function SkinningPage() {
   function reset(){
     if(!rig?.points)return;
     const p=rig.points;
+    setMotion('');
     setTargets({wristL:clone(p.wristL),wristR:clone(p.wristR),ankleL:clone(p.ankleL),ankleR:clone(p.ankleR)});
     setHeadTurn(0);setTorsoTurn(0);setMessage('Pose dikembalikan ke posisi blueprint.');
   }
@@ -150,6 +175,9 @@ export default function SkinningPage() {
         </div><p className="mt-3 text-[11px] leading-5 text-white/40">Preview menggunakan potongan PNG dari karakter sumber. Area yang tertutup pada gambar asli tidak direkonstruksi otomatis; periksa kemungkinan celah di sekitar sendi.</p>
       </section>
       <aside className="rounded-2xl border border-white/10 bg-[#111620] p-4">
+        <h2 className="font-bold">Preset gerakan 2D</h2><p className="mt-1 text-xs text-white/45">Uji gerakan sendi otomatis pada rig cutout yang dipilih.</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">{[["idle","Idle"],["walk","Berjalan"],["run","Berlari"],["jump","Melompat"],["point","Menunjuk"]].map(([key,label])=><button key={key} onClick={()=>setMotion(motion===key?"":key)} className={"rounded-lg border px-3 py-2 text-xs font-bold "+(motion===key?"border-cyan-300 bg-cyan-300 text-black":"border-white/15 bg-white/5 text-white")}>{motion===key?"■ ":"▶ "}{label}</button>)}</div>
+        <p className="mt-2 text-[10px] text-white/40">{motion?"Preset aktif: "+motion+". Tekan tombol yang sama untuk berhenti.":"Pilih preset untuk melihat gerakan otomatis."}</p><div className="my-4 border-t border-white/10 pt-4"></div>
         <h2 className="font-bold">Kontrol target IK</h2><p className="mt-1 text-xs text-white/45">Geser target ujung tangan dan kaki. Siku/lutut dihitung otomatis.</p>
         <div className="mt-4 space-y-4">{[['wristL','Target tangan kiri'],['wristR','Target tangan kanan'],['ankleL','Target kaki kiri'],['ankleR','Target kaki kanan']].map(([key,label])=><div key={key} className="rounded-xl border border-white/10 bg-black/20 p-3"><div className="text-xs font-bold">{label}</div>{['x','y'].map(axis=><label key={axis} className="mt-3 block text-[11px] text-white/55"><span className="flex justify-between"><span>{axis.toUpperCase()}</span><b>{Math.round(targets[key][axis]*100)}%</b></span><input type="range" min="0" max="100" value={Math.round(targets[key][axis]*100)} onChange={e=>moveTarget(key,axis,e.target.value)} className="mt-1 w-full accent-cyan-300"/></label>)}</div>)}</div>
         <label className="mt-4 block text-xs text-white/60">Rotasi kepala <b className="float-right text-cyan-200">{headTurn}°</b><input type="range" min="-30" max="30" value={headTurn} onChange={e=>setHeadTurn(Number(e.target.value))} className="mt-2 w-full accent-cyan-300"/></label>
